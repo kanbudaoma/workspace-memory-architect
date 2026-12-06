@@ -1,50 +1,58 @@
 # workspace-memory-architect
 
-> 只建一个空文件夹，剩下的交给“AI 总工”搭好：一套**按需加载、零上下文污染**的五层 AI 工作记忆与规则系统。
+> Point an AI agent at an empty folder and let it scaffold a **five-layer, on-demand memory and rule system**—zero context pollution, strict guardrails, and persistent progress across sessions and devices.
 
-每次新开 AI 对话，都像在重新带一个“失忆实习生”？把所有规矩塞进全局提示词，结果对话一长就上下文污染、Skill 打架、多项目互相串台？
+[中文说明 (README_ZH.md)](./README_ZH.md)
 
-`workspace-memory-architect` 是一个可直接安装使用的 **Agent Skill**，能帮你在任意空文件夹里自动搭建起一套**「全局入口 - 项目入口 AGENTS.md - 索引总表 - 角色卡 - 场景卡 + 进度本」**的按需加载工作流。
+Tired of every new AI chat feeling like onboarding an amnesiac intern? Stuffing all your rules into one giant global prompt only causes context bloat, skill collisions, and cross-project bleed.
 
-## 核心特性
+`workspace-memory-architect` gives you **three lightweight, modular Agent Skills** that work across Claude Code, Codex, Cursor, Copilot, and any `SKILL.md`-compatible agent:
 
-- **按需加载，零污染**：全局入口只放十几行的索引指路规则；未命中索引的临时杂活，一页多余规则和 Skill 都不会加载。
-- **把黑盒变白盒**：每个场景卡显式绑定“指定 Skill / 工具”和“禁区文件”，避免多个 Skill 冲突打架。
-- **规矩与进度分离**：`角色卡`（怎么干）、`场景卡`（干什么、不能碰什么）、`进度本`（做到哪）彻底解耦，改进度不会把规矩改烂。
-- **跨工具通用**：自动识别并安全合并 `~/.dsh/AGENTS.md`、`~/.codex/AGENTS.md` 或 `~/.claude/CLAUDE.md`（写入前会先检查旧文件并征求权限，绝不盲目覆盖）。
+1. **`workspace-init`** *(user-invoked)* — Scaffolds the five-layer skeleton (`Global Entry -> Project AGENTS.md -> memory/INDEX.md -> Role Cards -> Scene Cards + Progress Logs`) from an empty folder.
+2. **`workspace-interview`** *(user-invoked)* — Interviews you with 5 focused questions before onboarding a new project, turning fuzzy ideas into a concrete Scene Card, Forbidden Zones, Acceptance Criteria, and Progress Log.
+3. **`workspace-wrapup`** *(model- or user-invoked)* — Runs at the end of a session to verify no Forbidden Zones were touched and updates the project's Progress Log so you can switch computers or start a fresh chat without losing state.
 
-## 目录结构
+## Why It Works
+
+- **On-Demand Loading, Zero Bloat**: Your global `AGENTS.md` / `CLAUDE.md` only holds a ~10-line routing pointer. Unmatched ad-hoc chats load zero extra rules.
+- **Rules vs. State Separation**: Static rules (`Role Cards` and `Scene Cards`) never mix with dynamic daily state (`Progress Logs`), so updating progress never corrupts your guardrails.
+- **Safe Global Edits**: Always inspects existing global rule files and asks permission before modifying anything outside your workspace.
+
+## Repository Structure
 
 ```text
-skills/workspace-memory-architect/
-├── SKILL.md                          # 核心执行指令
-└── assets/                           # 标准化模板资产
-    ├── global-agents-snippet.md      # 全局入口指路规则片段
-    ├── index-table.md                # 索引总表模板
-    ├── role-card.md                  # 通用角色卡模板
-    ├── scene-card.md                 # 场景卡模板（含禁区与指定 Skill）
-    ├── progress-log.md               # 进度本模板
-    └── entry-agents.md               # 项目目录 3 行入口 AGENTS.md 模板
+skills/
+├── workspace-init/
+│   ├── SKILL.md
+│   └── assets/
+│       ├── entry-agents.md
+│       ├── global-agents-snippet.md
+│       ├── index-table.md
+│       ├── progress-log.md
+│       ├── role-card.md
+│       └── scene-card.md
+├── workspace-interview/
+│   └── SKILL.md
+└── workspace-wrapup/
+    └── SKILL.md
 ```
 
-## 快速开始
+## Quick Start
 
-### 1. 安装 Skill
+### 1. Install
 
-- **方式 A（CLI 安装）**：如果你使用支持 `skills` CLI 的环境，可直接指向本仓库安装：
-  ```bash
-  npx skills add kanbudaoma/workspace-memory-architect
-  ```
-- **方式 B（手动安装）**：将 `skills/workspace-memory-architect/` 复制到你所用 AI 工具的 skills 目录（如 `.skills/` 或 `~/.claude/skills/`）。
+```bash
+npx skills add kanbudaoma/workspace-memory-architect
+```
 
-### 2. 触发使用
+Or copy the folders inside `skills/` directly into your agent's skills directory (e.g., `~/.claude/skills/` or `.skills/`).
 
-新建一个空文件夹，将 AI 对话的工作目录指向它，然后说：
+### 2. Initialize & Use
 
-> “帮我用 `workspace-memory-architect` 在当前目录搭一套工作记忆系统。”
+1. **First-time setup**: Open a new chat in an empty workspace folder and run `/workspace-init` (or ask your agent to initialize the workspace with `workspace-init`).
+2. **Add a project**: Run `/workspace-interview` and answer 5 quick questions about your project directory, forbidden files, and done criteria.
+3. **End a session**: Ask your agent to wrap up (or let `workspace-wrapup` run) before closing so your `Progress Log` stays ready for the next session or device.
 
-AI 总工会自动完成：
-1. 确认你的 AI 工具全局规则路径并安全写入索引指路规则；
-2. 生成 `memory/INDEX.md` 与通用角色卡模板；
-3. 询问你的第一个高频工作场景，补齐场景卡、进度本与项目入口 `AGENTS.md`；
-4. 给出**新会话三问验收清单**，验证通过即可正式投入使用。
+## License
+
+[MIT](./LICENSE)
