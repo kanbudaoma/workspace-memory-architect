@@ -6,55 +6,14 @@
 
 Tired of every new AI chat feeling like onboarding an amnesiac intern? Stuffing all your rules into one giant global prompt only causes context bloat, skill collisions, and cross-project bleed.
 
-This repo ships **two independent skill sets** that solve the same problem. Pick one:
+This repo now ships **one rule set**: the six `memory-*` skills.
 
-| | Lite (English, 3 skills) | Full (Chinese, 6 skills) |
-|---|---|---|
-| Best for | Fast start, simple layout | Long-term use, many projects, periodic audits, machine migration |
-| Card layout | Centralized `memory/{INDEX,roles,scenes,progress}` | Distributed: index at library root, cards live beside each project |
-| Covers | Init / interview / wrapup | Init / scene / role / wrapup / check / migrate |
-| Project-dir coupling | Cards kept in `memory/` | Cards follow the project dir; a 3-line doorbell file points the agent at the index |
-
-The two sets are independent. Install either or both — skill names don't collide.
+> **December 2026 convergence note**: the repo used to also carry the earlier English lite set `workspace-init` / `workspace-interview` / `workspace-wrapup`, an early variant of the same idea with diverging rules. There is now one source of truth — the full `memory-*` set. The lite set is archived under `archive/en-lite-skills/` for historical reference only; do not install or maintain it.
+> Don't install both sets. They disagree about where cards live (centralized `memory/scenes/` vs beside each project), so mixing them sends the agent to the wrong place.
 
 ---
 
-## Lite: `workspace-init` / `workspace-interview` / `workspace-wrapup`
-
-Works across Claude Code, Codex, Cursor, Copilot, and any `SKILL.md`-compatible agent.
-
-1. **`workspace-init`** *(user-invoked)* — Scaffolds the five-layer skeleton (`Global Entry -> Project AGENTS.md -> memory/INDEX.md -> Role Cards -> Scene Cards + Progress Logs`) from an empty folder.
-2. **`workspace-interview`** *(user-invoked)* — Interviews you with 5 focused questions before onboarding a new project, turning fuzzy ideas into a concrete Scene Card, Forbidden Zones, Acceptance Criteria, and Progress Log.
-3. **`workspace-wrapup`** *(model- or user-invoked)* — Runs at the end of a session to verify no Forbidden Zones were touched and updates the project's Progress Log so you can switch computers or start a fresh chat without losing state.
-
-```text
-skills/
-├── workspace-init/
-│   ├── SKILL.md
-│   └── assets/
-│       ├── entry-agents.md
-│       ├── global-agents-snippet.md
-│       ├── index-table.md
-│       ├── progress-log.md
-│       ├── role-card.md
-│       └── scene-card.md
-├── workspace-interview/
-│   └── SKILL.md
-└── workspace-wrapup/
-    └── SKILL.md
-```
-
-Daily three-step flow:
-
-1. **Scaffold**: In an empty folder, run `/workspace-init`.
-2. **Onboard a project**: Run `/workspace-interview` and answer 5 quick questions.
-3. **Close out**: Run `workspace-wrapup` before ending the session.
-
----
-
-## Full: `memory-*` six skills (Chinese)
-
-Adds the three things that only hurt in the long run: **how to cultivate a reusable role**, **how to tell the system has quietly gone stale**, and **how to actually land it on a new machine**.
+## The six skills
 
 | skill | What it does | When it fires |
 |---|---|---|
@@ -85,11 +44,11 @@ skills/
 ├── memory-wrapup/SKILL.md
 ├── memory-check/SKILL.md
 └── memory-migrate/SKILL.md
+archive/
+└── en-lite-skills/        # old English lite set, kept for reference only — don't install
 ```
 
-### Layout difference
-
-The key divergence from the Lite set: **cards are not centralized — they travel with each project directory.**
+### Layout
 
 ```text
 <library-root>/
@@ -121,15 +80,15 @@ The key divergence from the Lite set: **cards are not centralized — they trave
 
 ## Install
 
-### Option A: npx (Lite)
+### Option A: npx
 
 ```bash
 npx skills add kanbudaoma/workspace-memory-architect
 ```
 
-### Option B: copy manually (both sets)
+### Option B: copy manually
 
-Copy the folders you want from `skills/` into your agent's skills directory:
+Copy the six `memory-*` folders under `skills/` into your agent's skills directory:
 
 | Tool | Directory |
 |---|---|
@@ -141,17 +100,7 @@ The loader only scans one level deep: `<skills-root>/<name>/SKILL.md`. **Nesting
 
 ### Verify
 
-Open a fresh session and ask "what memory-related skills do you have", or just say a trigger word and see whether the workflow loads.
-
----
-
-## Can both sets coexist?
-
-Yes — skill names don't overlap (`workspace-*` vs `memory-*`) and neither set's triggers fire the other.
-
-But **don't use both sets on the same workspace**. They disagree about where cards live, so the agent will hunt in `memory/scenes/` one turn and in the scene root the next.
-
-Pick one. Use it all the way through.
+Open a fresh session and ask "what memory-related skills do you have", or just say a trigger word and see whether the workflow fires.
 
 ---
 
