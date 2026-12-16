@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>workspace-memory-architect 运行逻辑</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { width: 1640px; background: #f3f5f9; font-family: "Microsoft YaHei", "Segoe UI", sans-serif; color: #1f2937; }
+  .canvas { width: 1640px; padding: 36px 44px 40px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: .5px; margin-bottom: 6px; }
+  .sub { font-size: 15px; color: #6b7280; margin-bottom: 22px; }
+  .layer { background: #fff; border-radius: 16px; padding: 16px 24px 18px; margin-bottom: 16px; border: 1px solid #e5e9f0; box-shadow: 0 1px 2px rgba(16,24,40,.04); }
+  .layer-title { font-size: 13px; font-weight: 700; color: #64748b; letter-spacing: 1px; margin-bottom: 10px; }
+  .row { display: flex; align-items: stretch; justify-content: center; gap: 12px; }
+  .box { border: 2px solid #94a3b8; border-radius: 12px; padding: 10px 16px; font-size: 17px; line-height: 1.5; text-align: center; background: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .box b { font-weight: 700; }
+  .box small { display: block; font-size: 13px; color: #64748b; margin-top: 3px; line-height: 1.5; }
+  .arr { display: flex; align-items: center; justify-content: center; font-size: 24px; color: #94a3b8; font-weight: 700; flex: none; }
+  .blue { border-color: #3b82f6; background: #eff6ff; }
+  .blue b { color: #1d4ed8; }
+  .green { border-color: #16a34a; background: #f0fdf4; }
+  .green b { color: #15803d; }
+  .orange { border-color: #ea580c; background: #fff7ed; }
+  .orange b { color: #c2410c; }
+  .purple { border-color: #8b5cf6; background: #f5f3ff; }
+  .purple b { color: #6d28d9; }
+  .red { border-color: #ef4444; background: #fef2f2; }
+  .red b { color: #b91c1c; }
+  .amber { border-color: #d97706; background: #fffbeb; }
+  .amber b { color: #b45309; }
+  .cols { display: grid; grid-template-columns: 440px 1fr; gap: 18px; }
+  .branch { border-radius: 14px; padding: 14px 16px 16px; border: 2px solid; }
+  .branch.g { border-color: #86efac; background: #f7fef9; }
+  .branch.o { border-color: #fdba74; background: #fffbf5; }
+  .branch-head { font-size: 16px; font-weight: 800; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .branch.g .branch-head { color: #15803d; }
+  .branch.o .branch-head { color: #c2410c; }
+  .v { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+  .v .down { text-align: center; font-size: 20px; color: #94a3b8; line-height: 1.1; font-weight: 700; }
+  .flowline { display: flex; align-items: stretch; gap: 8px; }
+  .flowline .box { flex: 1; }
+  .flowline .arr { width: 26px; font-size: 22px; }
+  .note { font-size: 13px; color: #64748b; text-align: center; margin-top: 4px; line-height: 1.5; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { border-radius: 10px; padding: 8px 14px; font-size: 15px; line-height: 1.45; border: 1.5px solid; }
+  .chip b { font-size: 15px; }
+  .chip small { display: inline; font-size: 13px; color: inherit; opacity: .8; margin-left: 6px; }
+  .gate { display: inline-block; font-size: 12px; font-weight: 700; color: #fff; background: #dc2626; border-radius: 6px; padding: 1px 7px; margin-left: 6px; vertical-align: 1px; }
+  .foot { font-size: 13px; color: #94a3b8; text-align: right; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="canvas">
+  <h1>workspace-memory-architect 运行逻辑</h1>
+  <div class="sub">按需加载 · 不把整库塞进上下文 · 记忆跟着场景文件夹走</div>
+
+  <!-- 1 入口 -->
+  <div class="layer">
+    <div class="layer-title">① 入口层 —— 新开会话自动注入，不用你手动触发</div>
+    <div class="row">
+      <div class="box blue"><b>全局 ~/.dsh/AGENTS.md</b><small>联网 / 环境 / 文件卫生 / 记忆索引库规则<br>只说"先读索引"，不列任何场景名</small></div>
+      <div class="arr">→</div>
+      <div class="box amber"><b>AI 开工第一件事：读 索引.md</b><small>场景清单的唯一来源<br>现在 11 行：场景 / 位置 / 场景卡 / 进度 / 角色 / 技能</small></div>
+      <div class="arr">←</div>
+      <div class="box blue"><b>场景目录 AGENTS.md（门铃）</b><small>三行：告诉你"这是场景，先读索引"<br>只放作业目录根，子目录不放</small></div>
+    </div>
+  </div>
+
+  <!-- 2 判断 + 两列分支 -->
+  <div class="layer">
+    <div class="layer-title">② 路由 —— 这个活是不是已有场景？</div>
+    <div class="row" style="margin-bottom:14px">
+      <div class="box amber" style="min-width:520px"><b>判断：索引里查得到当前场景吗？</b></div>
+    </div>
+    <div class="cols">
+      <div class="branch g">
+        <div class="branch-head">✓ 命中（已有场景，日常 80% 走这边）</div>
+        <div class="v">
+          <div class="box green"><b>读 场景卡·xxx.md</b><small>范围 · 禁区 · 主流程 · 验收标准 · 已知坑</small></div>
+          <div class="down">↓</div>
+          <div class="box green"><b>按卡上的规矩和流程干活</b><small>只碰卡里允许改的路径；产物放规定出口</small></div>
+          <div class="down">↓</div>
+          <div class="box green"><b>收工 memory-wrapup</b><small>只改 进度.md（不设保护）→ 三行汇报<br>场景：… / 进度：… / 下一步：…</small></div>
+        </div>
+        <div class="note">下次新会话 → 门铃 → 索引 → 卡 + 进度，<br>上次停在哪直接接上</div>
+      </div>
+
+      <div class="branch o">
+        <div class="branch-head">✗ 未命中（没卡的新活，走无卡任务）</div>
+        <div class="v">
+          <div class="flowline">
+            <div class="box orange"><b>三条通用做法</b><small>不覆盖原文件（另存 + 日期） · 动手前一句说明改什么 · 口径/单位/字段不确定就问</small></div>
+            <div class="arr">→</div>
+            <div class="box orange"><b>干完问一句</b><small>"这活以后还会再来吗？<br>要不要建场景卡？"</small></div>
+          </div>
+          <div class="down">↓ 用户说要</div>
+          <div class="flowline">
+            <div class="box orange"><b>memory-scene 五问</b><small>名称+目录 / 产出 / 禁区 / 指定技能 / 怎么算对</small></div>
+            <div class="arr">→</div>
+            <div class="box purple"><b>kit.mjs fill 生成</b><small>场景卡 + 进度.md + 门铃 AGENTS.md<br>按上面的键值自动填入，不手抄模板</small></div>
+            <div class="arr">→</div>
+            <div class="box orange"><b>登记 索引.md + 体检</b><small>场景表补一行七列<br>kit.mjs check 退出码 0 才算建完</small></div>
+          </div>
+        </div>
+        <div class="note">一次性的活不建卡，只走上面三条通用做法</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 工具层 -->
+  <div class="layer">
+    <div class="layer-title">③ 工具层 —— 六个 skill 什么时候出场</div>
+    <div class="chips">
+      <div class="chip purple"><b>memory-check</b> 体检 <small>说"体检记忆库"</small></div>
+      <div class="chip purple"><b>kit.mjs check &lt;库根&gt;</b> <small>只读 · 查 12 类 · 0 全过 / 1 有问题</small></div>
+      <div class="chip purple"><b>kit.mjs fill &lt;模板&gt; --set 键=值</b> <small>缺必填项直接报错 · 可选行不给就不出现</small></div>
+      <div class="chip green"><b>memory-scene</b> 建场景 <small>说"建场景"</small></div>
+      <div class="chip green"><b>memory-wrapup</b> 收工 <small>说"收工"</small></div>
+      <div class="chip blue"><b>memory-role</b> 建角色 <small>（角色卡体系暂停使用，不动）</small></div>
+      <div class="chip red"><b>memory-init</b> 建库 <span class="gate">仅用户明确喊</span></div>
+      <div class="chip red"><b>memory-migrate</b> 换机 <span class="gate">仅用户明确喊</span></div>
+    </div>
+  </div>
+
+  <!-- 4 铁律 -->
+  <div class="layer">
+    <div class="layer-title">④ 三条铁律 —— 防止体系自己烂掉</div>
+    <div class="chips">
+      <div class="chip red"><b>全局须知不列场景清单</b> <small>列了必然过期</small></div>
+      <div class="chip red"><b>场景卡不写现况</b> <small>写了天天改，保护失效；现况只在 进度.md</small></div>
+      <div class="chip red"><b>场景卡 / 索引 / 母版受保护</b> <small>只在用户明确要求时才改</small></div>
+      <div class="chip red"><b>批量修改 / 删除先列清单等确认</b></div>
+    </div>
+  </div>
+
+  <!-- 5 本机改动 -->
+  <div class="layer">
+    <div class="layer-title">⑤ 本机改造点 —— 为什么现在更自动化</div>
+    <div class="row" style="justify-content: flex-start; gap: 12px">
+      <div class="box" style="border-color:#cbd5e1; background:#f8fafc; flex:1; text-align:left"><b style="color:#475569">改之前</b><small>建卡 = AI 手抄 88 行模板，可能漏项、留占位符；体检靠 AI 肉眼逐条看；模板在 4 个目录各存一份，容易改漏</small></div>
+      <div class="arr">→</div>
+      <div class="box purple" style="flex:1.2; text-align:left"><b>改之后</b><small>模板唯一来源（scene / progress / doorbell / role-card 各一份）；<b>fill</b> 一条命令出成品，缺必填项报错并列出键名；<b>check</b> 一条命令跑完 12 类检查，不用嘴说。</small></div>
+    </div>
+  </div>
+
+  <div class="foot">图 · workspace-memory-architect · 2026-12-16</div>
+</div>
+</body>
+</html>
