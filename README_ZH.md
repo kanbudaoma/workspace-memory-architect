@@ -1,15 +1,20 @@
 # workspace-memory-architect
 
 > 只建一个空文件夹，剩下的交给 AI 搭好：一套**按需加载、零上下文污染**的 AI 工作记忆与规则系统。
+>
+> 当前版本：**v3.0.0**（2026-12-16）· 更新记录见 [CHANGELOG.md](./CHANGELOG.md)
 
 [English README](./README.md)
+![运行逻辑图](./docs/flow.png)
 
 每次新开 AI 对话，都像在重新带一个“失忆实习生”？把所有规矩塞进全局提示词，结果对话一长就上下文污染、Skill 打架、多项目互相串台？
 
 这个仓库现在只保留**一套规则**：`memory-*` 六个 skill。
 
-> **2026-12 融合说明**：仓库原先同时挂着英文精简版 `workspace-init` / `workspace-interview` / `workspace-wrapup`，与中文完整版 `memory-*` 是同一套做法的早期变种、规则有分歧。现在只保留一套口径——以完整版 `memory-*` 为准，把精简版里值得留的细节并进来，精简版整体归档到 `archive/en-lite-skills/` 作为历史参考，不再安装、不再维护。
+> **2026-12-16 · v3.0.0 融合说明**：仓库原先同时挂着英文精简版 `workspace-init` / `workspace-interview` / `workspace-wrapup`，与中文完整版 `memory-*` 是同一套做法的早期变种、规则有分歧。v3 起只保留一套口径——以完整版 `memory-*` 为准，把精简版里值得留的细节并进来，精简版整体归档到 `archive/en-lite-skills/` 作为历史参考，不再安装、不再维护。本版同时带来自动化工具 `kit.mjs`（体检 + 填模板）、单一来源模板、给 AI 下指令的填写清单 `docs/prompt-guide.md` 和运行逻辑图 `docs/flow.*`。
 > 不要同时装两套：它们在“卡片放在哪”（集中式 `memory/scenes/` vs 分散在各场景目录根）上假设不同，混用会让 AI 找错地方。
+>
+> **从 v2 升级**：旧版装的是 `workspace-*` 三个 skill，先卸载/删掉它们，再装 `memory-*` 六个 skill；`memory-init` 不覆盖库里已有文档。详见 [CHANGELOG.md](./CHANGELOG.md)。
 
 ---
 
@@ -43,7 +48,10 @@ skills/
 │   └── scripts/kit.mjs    # 体检 + 自动填模板，零依赖
 ├── memory-migrate/SKILL.md
 docs/
-└── prompt-guide.md        # 怎么给 AI 下指令（填写清单）
+├── prompt-guide.md        # 怎么给 AI 下指令（填写清单）
+├── flow.html              # 运行逻辑图（可编辑源）
+└── flow.png               # 运行逻辑图（首屏预览用）
+CHANGELOG.md               # 版本更新记录
 archive/
 └── en-lite-skills/        # 旧英文精简版三件套，仅存档，别装
 ```

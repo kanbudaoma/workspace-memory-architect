@@ -1,15 +1,20 @@
 # workspace-memory-architect
 
 > Point an AI agent at an empty folder and let it scaffold a **five-layer, on-demand memory and rule system**—zero context pollution, strict guardrails, and persistent progress across sessions and devices.
+>
+> Current version: **v3.0.0** (2026-12-16) · See [CHANGELOG.md](./CHANGELOG.md)
 
 [中文说明 (README_ZH.md)](./README_ZH.md)
+![Runtime logic diagram](./docs/flow.png)
 
 Tired of every new AI chat feeling like onboarding an amnesiac intern? Stuffing all your rules into one giant global prompt only causes context bloat, skill collisions, and cross-project bleed.
 
 This repo now ships **one rule set**: the six `memory-*` skills.
 
-> **December 2026 convergence note**: the repo used to also carry the earlier English lite set `workspace-init` / `workspace-interview` / `workspace-wrapup`, an early variant of the same idea with diverging rules. There is now one source of truth — the full `memory-*` set. The lite set is archived under `archive/en-lite-skills/` for historical reference only; do not install or maintain it.
+> **December 2026 · v3.0.0 convergence note**: the repo used to also carry the earlier English lite set `workspace-init` / `workspace-interview` / `workspace-wrapup`, an early variant of the same idea with diverging rules. As of v3 there is one source of truth — the full `memory-*` set. The lite set is archived under `archive/en-lite-skills/` for historical reference only; do not install or maintain it. v3 also adds the zero-dependency `kit.mjs` helper (audit + template fill), single-source templates, the prompt checklist `docs/prompt-guide.md`, and the runtime diagram `docs/flow.*`.
 > Don't install both sets. They disagree about where cards live (centralized `memory/scenes/` vs beside each project), so mixing them sends the agent to the wrong place.
+>
+> **Upgrading from v2**: remove the old `workspace-*` skills, then install the six `memory-*` skills. `memory-init` does not overwrite existing files in your library. See [CHANGELOG.md](./CHANGELOG.md) for the full list.
 
 ---
 
@@ -42,8 +47,12 @@ skills/
 │   ├── SKILL.md
 │   └── scripts/kit.mjs    # audit + template fill, zero dependencies
 ├── memory-migrate/SKILL.md
+docs/
+├── prompt-guide.md        # how to prompt the agent (fill-in checklists)
+└── flow.png / flow.html   # runtime logic diagram
 archive/
 └── en-lite-skills/        # old English lite set, kept for reference only — don't install
+CHANGELOG.md               # release notes
 ```
 
 Templates live in one place only. Fill them by script instead of copying by hand:
