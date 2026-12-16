@@ -30,23 +30,32 @@ skills/
 │   ├── SKILL.md
 │   └── assets/
 │       ├── index-template.md
-│       ├── global-agents-snippet.md
-│       ├── scene-card-template.md
-│       ├── role-card-template.md
-│       ├── progress-template.md
-│       └── doorbell-template.md
+│       └── global-agents-snippet.md
 ├── memory-scene/
 │   ├── SKILL.md
-│   └── assets/            # 与上面三份卡片母版同源
+│   └── assets/            # 场景卡 / 进度 / 门铃模板（唯一一份）
 ├── memory-role/
 │   ├── SKILL.md
 │   └── assets/role-card-template.md
 ├── memory-wrapup/SKILL.md
-├── memory-check/SKILL.md
-└── memory-migrate/SKILL.md
+├── memory-check/
+│   ├── SKILL.md
+│   └── scripts/kit.mjs    # 体检 + 自动填模板，零依赖
+├── memory-migrate/SKILL.md
+docs/
+└── prompt-guide.md        # 怎么给 AI 下指令（填写清单）
 archive/
 └── en-lite-skills/        # 旧英文精简版三件套，仅存档，别装
 ```
+
+模板不再四处复制：场景卡、进度、角色卡、门铃各只存一份在 `skills/` 里。新建卡片用脚本填，不手抄：
+
+```
+node <skills根>\memory-check\scripts\kit.mjs fill <模板> --set 键=值 ... --out <文件>
+node <skills根>\memory-check\scripts\kit.mjs check <库根>
+```
+
+缺必填项脚本直接报错；查出的问题在 `memory-check` 里逐条列出。下指令用的填写清单见 `docs/prompt-guide.md`。
 
 ### 目录结构
 

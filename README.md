@@ -30,23 +30,30 @@ skills/
 │   ├── SKILL.md
 │   └── assets/
 │       ├── index-template.md
-│       ├── global-agents-snippet.md
-│       ├── scene-card-template.md
-│       ├── role-card-template.md
-│       ├── progress-template.md
-│       └── doorbell-template.md
+│       └── global-agents-snippet.md
 ├── memory-scene/
 │   ├── SKILL.md
-│   └── assets/
+│   └── assets/            # scene-card / progress / doorbell templates (single copy)
 ├── memory-role/
 │   ├── SKILL.md
 │   └── assets/role-card-template.md
 ├── memory-wrapup/SKILL.md
-├── memory-check/SKILL.md
-└── memory-migrate/SKILL.md
+├── memory-check/
+│   ├── SKILL.md
+│   └── scripts/kit.mjs    # audit + template fill, zero dependencies
+├── memory-migrate/SKILL.md
 archive/
 └── en-lite-skills/        # old English lite set, kept for reference only — don't install
 ```
+
+Templates live in one place only. Fill them by script instead of copying by hand:
+
+```bash
+node <skills-root>/memory-check/scripts/kit.mjs fill <template> --set key=value ... --out <file>
+node <skills-root>/memory-check/scripts/kit.mjs check <library-root>
+```
+
+`fill` fails on missing required keys; `check` reports problems one by one. The prompt checklists are in `docs/prompt-guide.md` (Chinese).
 
 ### Layout
 
